@@ -4,7 +4,7 @@ ACTIONLINT_VERSION := v1.7.12
 GHALINT_VERSION    := v1.6.0
 RENOVATE_VERSION   := 44.264.1
 SHFMT_VERSION      := v3.15.0
-SHELLCHECK_VERSION := v0.11.0
+SHELLCHECK_VERSION := v0.12.0
 
 BIN_DIR := bin
 OS      := $(shell uname -s | tr '[:upper:]' '[:lower:]')
