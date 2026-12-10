@@ -43,11 +43,20 @@ jobs:
         shell: bash
 
       # Since v1.10.0, betterleaks reads the repository's .betterleaks.toml only when told to.
+      # Without --log-opts, betterleaks scans every fetched ref, so a finding on one branch fails all others.
       - name: Run betterleaks
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           args=(--redact --no-banner --verbose --validation=false --platform github)
           if [[ -f .betterleaks.toml ]]; then
             args+=(--config .betterleaks.toml)
+          fi
+          if [[ -n "${BASE_SHA}" ]]; then
+            args+=(--log-opts="${BASE_SHA}..${HEAD_SHA}")
+          else
+            args+=(--log-opts="--full-history HEAD")
           fi
           betterleaks git "${args[@]}"
         shell: bash
