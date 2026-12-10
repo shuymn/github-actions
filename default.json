@@ -25,6 +25,10 @@
   "separateMultipleMinor": true,
   "separateMultipleMajor": true,
   "separateMinorPatch": true,
+  "mise": {
+    "description": "Off by default: repositories with a mise.lock update their mise tools through the mise update workflow. A repository that pins exact versions in mise.toml and wants Renovate to update them sets mise.enabled to true",
+    "enabled": false
+  },
   "customManagers": [
     {
       "customType": "regex",
