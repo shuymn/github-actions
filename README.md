@@ -46,3 +46,44 @@ Generate a SHA-pinned snippet and copy to clipboard:
 ```bash
 printf -- '- uses: shuymn/github-actions/.github/actions/setup-task@%s # main\n' "$(gh api repos/shuymn/github-actions/commits/main -q .sha)" | tee /dev/stderr | pbcopy
 ```
+
+## Reusable Workflows
+
+### mise-update
+
+Re-resolve the version ranges in the caller's `mise.toml` and propose the new `mise.lock` in an auto-merging pull request opened by a GitHub App. Not placed by `setup.sh`; add the caller by hand to repositories that use mise.
+
+```yaml
+name: Update mise tools
+
+on:
+  schedule:
+    - cron: "23 21 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  update:
+    permissions:
+      contents: read
+    uses: shuymn/github-actions/.github/workflows/mise-update.yml@<SHA> # main
+    with:
+      app-client-id: ${{ vars.APP_CLIENT_ID }}
+    secrets:
+      app-private-key: ${{ secrets.APP_PRIVATE_KEY }}
+```
+
+Replace `<SHA>` with the current `main` commit (`gh api repos/shuymn/github-actions/commits/main -q .sha`). Keep the `# main` comment so Renovate can update the digest.
+
+- `app-client-id` (input, required): Client ID of the GitHub App that opens the pull request. A numeric App ID also works.
+- `app-private-key` (secret, required): Private key of that GitHub App.
+
+**Requirements:** `mise.toml` and `mise.lock` at the repository root, default branch `main`; the GitHub App installed with Contents and Pull requests write access; auto-merge and merge commits allowed; `actions/checkout`, `jdx/mise-action` and `actions/create-github-app-token` in the allowed actions.
+
+The workflow runs only on `main` and keeps one `mise-update` branch. When `main` has moved past that branch, the next run deletes the branch and rebuilds it on the current `main`, because a branch behind the base never satisfies strict required checks. As a result:
+
+- An update pull request that cannot merge (for example, failing checks) is closed and replaced by a new one each night `main` moved.
+- Commits pushed by hand to the `mise-update` branch are discarded by that rebuild.
+
+Closing the pull request and keeping the branch rejects that lockfile: later runs skip it until the resolved versions change.
