@@ -22,9 +22,7 @@
   "internalChecksFilter": "strict",
   "internalChecksAsSuccess": true,
   "reviewersFromCodeOwners": true,
-  "separateMultipleMinor": true,
   "separateMultipleMajor": true,
-  "separateMinorPatch": true,
   "mise": {
     "description": "Off by default: repositories with a mise.lock update their mise tools through the mise update workflow. A repository that pins exact versions in mise.toml and wants Renovate to update them sets mise.enabled to true",
     "enabled": false
@@ -54,9 +52,9 @@
       "automerge": true
     },
     {
-      "description": "Keep one minor PR per 0.x dependency. 0.x minors are merged by hand, so a separate PR per minor version piles up. The pattern also accepts ^, ~ and = ranges, which is what Renovate matches when no lockfile version is known",
+      "description": "Keep a separate patch PR for 0.x dependencies. 0.x minors are merged by hand and may be breaking, so a 0.x dependency gets one PR for patches of its current minor line next to the one PR for its newest 0.x minor. The pattern also accepts ^, ~ and = ranges, which is what Renovate matches when no lockfile version is known",
       "matchCurrentVersion": "/^[~^=]?v?0+\\./",
-      "separateMultipleMinor": false
+      "separateMinorPatch": true
     },
     {
       "description": "Automerge digest updates for selected GitHub Actions. Open the PR at once: the branch gets no checks before a PR exists, and while the digest keeps moving, not-pending delays the PR indefinitely. Renovate merges it itself once every check run and status succeeds, required or not, since callers do not require all of the shared checks.",
