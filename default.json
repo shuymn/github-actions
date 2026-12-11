@@ -52,11 +52,6 @@
       "automerge": true
     },
     {
-      "description": "Keep a separate patch PR for 0.x dependencies. 0.x minors are merged by hand and may be breaking, so a 0.x dependency gets one PR for patches of its current minor line next to the one PR for its newest 0.x minor. The pattern also accepts ^, ~ and = ranges, which is what Renovate matches when no lockfile version is known",
-      "matchCurrentVersion": "/^[~^=]?v?0+\\./",
-      "separateMinorPatch": true
-    },
-    {
       "description": "Automerge digest updates for selected GitHub Actions. Open the PR at once: the branch gets no checks before a PR exists, and while the digest keeps moving, not-pending delays the PR indefinitely. Renovate merges it itself once every check run and status succeeds, required or not, since callers do not require all of the shared checks.",
       "matchManagers": [
         "github-actions"
